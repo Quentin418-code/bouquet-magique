@@ -1,0 +1,20 @@
+name: Passage en privé
+on:
+  schedule:
+    - cron: "0 7 14 12 *"
+
+permissions:
+  actions: write
+
+jobs:
+  prive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Passer le dépôt en privé (le site github.io s'arrête)
+        run: gh api -X PATCH repos/${{ github.repository }} -f visibility=private
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
+      - name: Désactiver cette tâche pour qu'elle ne revienne pas l'an prochain
+        run: gh workflow disable passage-prive.yml -R ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
